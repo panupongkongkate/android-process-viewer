@@ -1,143 +1,143 @@
 # 🤖 Android Process Viewer
 
-A web-based tool to monitor and manage Android device processes via ADB (Android Debug Bridge). This tool provides a user-friendly interface to view running processes, check memory usage, and kill unnecessary apps on your Android device.
+เครื่องมือเว็บสำหรับตรวจสอบและจัดการ Process ของอุปกรณ์ Android ผ่าน ADB (Android Debug Bridge) ให้ส่วนต่อประสานผู้ใช้ที่เป็นมิตรสำหรับดูกระบวนการที่กำลังทำงาน ตรวจสอบการใช้หน่วยความจำ และปิดแอปพลิเคชันที่ไม่จำเป็นบนอุปกรณ์ Android ของคุณ
 
-## ✨ Features
+## ✨ ฟีเจอร์หลัก
 
-- **Device Selection**: Choose from multiple connected Android devices
-- **Real-time Process Monitoring**: View running processes with detailed information
-- **Memory Usage Analysis**: Monitor RAM consumption per process
-- **Process Management**: Kill/Force-stop applications safely
-- **App Name Recognition**: Displays friendly names for popular apps
-- **Auto-refresh**: Continuous monitoring with configurable intervals
-- **Filtering & Search**: Find specific processes quickly
-- **Statistics Dashboard**: Overview of system resource usage
+- **เลือกอุปกรณ์**: เลือกจากอุปกรณ์ Android หลายเครื่องที่เชื่อมต่ออยู่
+- **ตรวจสอบ Process แบบเรียลไทม์**: ดูกระบวนการที่กำลังทำงานพร้อมข้อมูลโดยละเอียด
+- **วิเคราะห์การใช้หน่วยความจำ**: ตรวจสอบการใช้ RAM ต่อ Process
+- **จัดการ Process**: ปิด/บังคับหยุดแอปพลิเคชันอย่างปลอดภัย
+- **จดจำชื่อแอป**: แสดงชื่อที่เป็นมิตรสำหรับแอปยอดนิยม
+- **รีเฟรชอัตโนมัติ**: ตรวจสอบอย่างต่อเนื่องด้วยช่วงเวลาที่กำหนดได้
+- **การกรองและค้นหา**: ค้นหา Process เฉพาะได้อย่างรวดเร็ว
+- **แดชบอร์ดสถิติ**: ภาพรวมการใช้ทรัพยากรระบบ
 
-## 📋 Prerequisites
+## 📋 สิ่งที่ต้องเตรียม
 
-- **Node.js** (v14 or higher)
-- **ADB (Android Debug Bridge)** - Must be accessible from command line
-- **Android device** with USB debugging enabled
-- **Web browser** for the interface
+- **Node.js** (เวอร์ชัน 14 หขึ้นไป)
+- **ADB (Android Debug Bridge)** - ต้องเรียกใช้จาก command line ได้
+- **อุปกรณ์ Android** ที่เปิด USB debugging แล้ว
+- **เว็บเบราว์เซอร์** สำหรับส่วนติดต่อผู้ใช้
 
-## 🔧 Installation
+## 🔧 วิธีติดตั้ง
 
-1. **Clone the repository**
+1. **โคลน Repository**
    ```bash
-   git clone https://github.com/your-username/Android-Process-Viewer.git
-   cd Android-Process-Viewer
+   git clone https://github.com/panupongkongkate/android-process-viewer.git
+   cd android-process-viewer
    ```
 
-2. **Install dependencies**
+2. **ติดตั้ง Dependencies**
    ```bash
    npm install
    ```
 
-3. **Ensure ADB is working**
+3. **ตรวจสอบว่า ADB ทำงานได้**
    ```bash
    adb devices
    ```
-   Make sure your Android device appears in the list.
+   ตรวจสอบให้แน่ใจว่าอุปกรณ์ Android ของคุณปรากฏในรายการ
 
-## 🚀 Usage
+## 🚀 วิธีใช้งาน
 
-1. **Start the server**
+1. **เริ่มเซิร์ฟเวอร์**
    ```bash
    npm start
    ```
 
-2. **Open your browser**
-   Navigate to `http://localhost:3000`
+2. **เปิดเบราว์เซอร์**
+   ไปที่ `http://localhost:3000`
 
-3. **Select your device**
-   Choose your Android device from the dropdown menu
+3. **เลือกอุปกรณ์**
+   เลือกอุปกรณ์ Android ของคุณจากเมนูแบบดึงลง
 
-4. **Monitor processes**
-   Click "แสดง Process" to view running processes
+4. **ตรวจสอบ Process**
+   คลิก "แสดง Process" เพื่อดู Process ที่กำลังทำงาน
 
-## 📱 Setting up Android Device
+## 📱 การตั้งค่าอุปกรณ์ Android
 
-1. **Enable Developer Options**
-   - Go to Settings > About Phone
-   - Tap "Build Number" 7 times
+1. **เปิดใช้งาน Developer Options**
+   - ไปที่ การตั้งค่า > เกี่ยวกับโทรศัพท์
+   - แตะ "Build Number" 7 ครั้ง
 
-2. **Enable USB Debugging**
-   - Go to Settings > Developer Options
-   - Enable "USB Debugging"
+2. **เปิดใช้งาน USB Debugging**
+   - ไปที่ การตั้งค่า > Developer Options
+   - เปิดใช้งาน "USB Debugging"
 
-3. **Connect via USB**
-   - Connect your device to computer
-   - Allow USB debugging when prompted
+3. **เชื่อมต่อผ่าน USB**
+   - เชื่อมต่ออุปกรณ์กับคอมพิวเตอร์
+   - อนุญาต USB debugging เมื่อมีการแจ้งเตือน
 
-## 🎯 Interface Guide
+## 🎯 คู่มือส่วนติดต่อผู้ใช้
 
-### Main Features
-- **Device Selector**: Choose which connected device to monitor
-- **Process List**: View all running processes with details:
-  - **App Name**: Friendly name of the application
-  - **User**: Process owner (system, user apps)
-  - **PID**: Process ID
-  - **Memory**: RAM usage in MB
-  - **Package Name**: Full package identifier
+### ฟีเจอร์หลัก
+- **ตัวเลือกอุปกรณ์**: เลือกอุปกรณ์ที่เชื่อมต่อเพื่อตรวจสอบ
+- **รายการ Process**: ดู Process ทั้งหมดที่กำลังทำงานพร้อมรายละเอียด:
+  - **ชื่อแอป**: ชื่อที่เป็นมิตรของแอปพลิเคชัน
+  - **ผู้ใช้**: เจ้าของ Process (system, user apps)
+  - **PID**: หมายเลข Process ID
+  - **หน่วยความจำ**: การใช้ RAM เป็น MB
+  - **ชื่อ Package**: ตัวระบุ Package แบบเต็ม
 
-### Actions
-- **Kill Button**: Force-stop applications (uses `am force-stop` for safety)
-- **Auto-refresh**: Automatically update process list every 5 seconds
-- **Filter**: Search processes by name or package
+### การดำเนินการ
+- **ปุ่ม Kill**: บังคับหยุดแอปพลิเคชัน (ใช้ `am force-stop` เพื่อความปลอดภัย)
+- **รีเฟรชอัตโนมัติ**: อัปเดตรายการ Process อัตโนมัติทุก 5 วินาที
+- **ตัวกรอง**: ค้นหา Process ตามชื่อหรือ Package
 
-### Statistics
-- **Total Processes**: Number of running processes
-- **User Apps**: Count of user-installed apps
-- **System Apps**: Count of system processes
-- **Total Memory**: Combined RAM usage
+### สถิติ
+- **Process ทั้งหมด**: จำนวน Process ที่กำลังทำงาน
+- **แอปผู้ใช้**: จำนวนแอปที่ผู้ใช้ติดตั้ง
+- **แอประบบ**: จำนวน Process ระบบ
+- **หน่วยความจำรวม**: การใช้ RAM รวม
 
 ## ⚡ API Endpoints
 
-- `GET /api/devices` - List connected Android devices
-- `GET /api/processes/:deviceId` - Get processes for specific device
-- `POST /api/kill/:deviceId/:target` - Kill process by PID or package name
-- `GET /api/device-info/:deviceId` - Get device information
+- `GET /api/devices` - แสดงรายการอุปกรณ์ Android ที่เชื่อมต่อ
+- `GET /api/processes/:deviceId` - ดู Process สำหรับอุปกรณ์เฉพาะ
+- `POST /api/kill/:deviceId/:target` - ปิด Process โดย PID หรือชื่อ Package
+- `GET /api/device-info/:deviceId` - ดูข้อมูลอุปกรณ์
 
-## 🛡️ Security Features
+## 🛡️ ฟีเจอร์ความปลอดภัย
 
-- Uses `am force-stop` instead of direct `kill` for safer process termination
-- Automatically detects package names from PIDs
-- Fallback mechanisms for different Android versions
-- No root access required
+- ใช้ `am force-stop` แทนการ `kill` โดยตรงเพื่อความปลอดภัยในการหยุด Process
+- ตรวจจับชื่อ Package จาก PID โดยอัตโนมัติ
+- กลไกสำรองสำหรับ Android เวอร์ชันต่างๆ
+- ไม่ต้องการการเข้าถึง Root
 
-## 🔍 Troubleshooting
+## 🔍 การแก้ไขปัญหา
 
-### ADB not found
+### ไม่พบ ADB
 ```bash
-# Add ADB to PATH or use full path
+# เพิ่ม ADB ใน PATH หรือใช้ path เต็ม
 export PATH="$HOME/Android/Sdk/platform-tools:$PATH"
 ```
 
-### Device not detected
+### ไม่พบอุปกรณ์
 ```bash
-# Check USB debugging
+# ตรวจสอบ USB debugging
 adb devices
 
-# Restart ADB server
+# เริ่ม ADB server ใหม่
 adb kill-server
 adb start-server
 ```
 
-### Permission denied when killing processes
-- The tool automatically uses `am force-stop` which doesn't require root
-- Some system processes cannot be killed without root access
+### Permission denied เมื่อปิด Process
+- เครื่องมือใช้ `am force-stop` โดยอัตโนมัติซึ่งไม่ต้องการ Root
+- Process ระบบบางตัวไม่สามารถปิดได้โดยไม่มี Root access
 
-## 📄 License
+## 📄 สัญญาอนุญาต
 
-MIT License - see LICENSE file for details
+MIT License - ดูไฟล์ LICENSE สำหรับรายละเอียด
 
-## 🤝 Contributing
+## 🤝 การมีส่วนร่วม
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+1. Fork Repository
+2. สร้าง Feature Branch
+3. ทำการเปลี่ยนแปลง
+4. ส่ง Pull Request
 
-## ⚠️ Disclaimer
+## ⚠️ ข้อปฏิเสธความรับผิดชอบ
 
-This tool is for monitoring and managing processes on your own Android devices. Use responsibly and ensure you have proper permissions for any devices you monitor.
+เครื่องมือนี้สำหรับตรวจสอบและจัดการ Process บนอุปกรณ์ Android ของคุณเอง ใช้อย่างมีความรับผิดชอบและตรวจสอบให้แน่ใจว่าคุณมีสิทธิ์ที่เหมาะสมสำหรับอุปกรณ์ใดๆ ที่คุณตรวจสอบ

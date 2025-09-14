@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android Process Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .device-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .device-info {
+            background: #f0f4f8;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        select {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            min-width: 200px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .kill-btn {
+            padding: 4px 8px;
+            font-size: 12px;
+            background: #e53e3e;
+        }
+
+        .kill-btn:hover {
+            background: #c53030;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .process-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f7f7f7;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .package-name {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .user {
+            background: #e6f3ff;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .user-app {
+            background: #c6f6d5;
+        }
+
+        .system-app {
+            background: #fed7e2;
+        }
+
+        .pid {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .memory {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .high-memory {
+            color: #e53e3e;
+            font-weight: bold;
+        }
+
+        .medium-memory {
+            color: #dd6b20;
+        }
+
+        .low-memory {
+            color: #38a169;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #718096;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .filter-container {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .success {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .auto-refresh input {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Android Process Viewer</h1>
+
+        <div class="card">
+            <div class="device-selector">
+                <select id="deviceSelect">
+                    <option value="">เลือก Device...</option>
+                </select>
+                <button id="refreshDevices" onclick="refreshDevices()">🔄 Refresh Devices</button>
+                <button id="getProcesses" onclick="getProcesses()" disabled>📊 แสดง Process</button>
+            </div>
+            <div id="deviceInfo" class="device-info" style="display: none;"></div>
+            <div class="auto-refresh">
+                <input type="checkbox" id="autoRefresh">
+                <label for="autoRefresh">Auto-refresh ทุก 5 วินาที</label>
+            </div>
+        </div>
+
+        <div id="statsContainer" class="card" style="display: none;">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Total Processes</div>
+                    <div class="stat-value" id="totalProcesses">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">User Apps</div>
+                    <div class="stat-value" id="userApps">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">System Apps</div>
+                    <div class="stat-value" id="systemApps">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Memory (MB)</div>
+                    <div class="stat-value" id="totalMemory">0</div>
+                </div>
+            </div>
+
+            <div class="filter-container">
+                <input type="text"
+                       class="filter-input"
+                       id="filterInput"
+                       placeholder="กรอง process... (เช่น com.facebook, u0_a, system)"
+                       onkeyup="filterProcesses()">
+                <button onclick="clearFilter()">❌ ล้าง</button>
+            </div>
+        </div>
+
+        <div id="processContainer" class="card" style="display: none;">
+            <h2>Process List</h2>
+            <div class="process-table">
+                <table id="processTable">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>App Name</th>
+                            <th>User</th>
+                            <th>PID</th>
+                            <th>PPID</th>
+                            <th>VSZ (KB)</th>
+                            <th>RSS (MB)</th>
+                            <th>Status</th>
+                            <th>Package/Process Name</th>
+                        </tr>
+                    </thead>
+                    <tbody id="processBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="loadingContainer" class="card loading" style="display: none;">
+            <p>⏳ กำลังโหลดข้อมูล...</p>
+        </div>
+
+        <div id="messageContainer" style="display: none;">
+        </div>
+    </div>
+
+    <script>
+        let allProcesses = [];
+        let currentDevice = null;
+        let autoRefreshInterval = null;
+
+        // Initialize on page load
+        window.onload = function() {
+            refreshDevices();
+        };
+
+        // Enable/disable get processes button based on device selection
+        document.getElementById('deviceSelect').addEventListener('change', async function() {
+            const getProcessBtn = document.getElementById('getProcesses');
+            getProcessBtn.disabled = !this.value;
+            currentDevice = this.value;
+
+            if (this.value) {
+                await getDeviceInfo(this.value);
+            } else {
+                document.getElementById('deviceInfo').style.display = 'none';
+            }
+        });
+
+        // Auto-refresh toggle
+        document.getElementById('autoRefresh').addEventListener('change', function() {
+            if (this.checked && currentDevice) {
+                autoRefreshInterval = setInterval(() => {
+                    if (currentDevice) {
+                        getProcesses();
+                    }
+                }, 5000);
+            } else {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        });
+
+        async function refreshDevices() {
+            const select = document.getElementById('deviceSelect');
+            const loadingContainer = document.getElementById('loadingContainer');
+
+            loadingContainer.style.display = 'block';
+            hideMessage();
+
+            try {
+                const response = await fetch('/api/devices');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const devices = await response.json();
+
+                select.innerHTML = '<option value="">เลือก Device...</option>';
+                devices.forEach(device => {
+                    const option = document.createElement('option');
+                    option.value = device.id;
+                    option.textContent = `${device.id} (${device.status})`;
+                    select.appendChild(option);
+                });
+
+                if (devices.length === 0) {
+                    showMessage('ไม่พบ Android device ที่เชื่อมต่อ', 'error');
+                } else {
+                    showMessage(`พบ ${devices.length} device(s)`, 'success');
+                }
+            } catch (error) {
+                showMessage('ไม่สามารถดึงรายการ devices ได้: ' + error.message, 'error');
+            } finally {
+                loadingContainer.style.display = 'none';
+            }
+        }
+
+        async function getDeviceInfo(deviceId) {
+            try {
+                const response = await fetch(`/api/device-info/${deviceId}`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const info = await response.json();
+                const deviceInfoDiv = document.getElementById('deviceInfo');
+                deviceInfoDiv.innerHTML = `
+                    <strong>Device:</strong> ${info.manufacturer} ${info.model}<br>
+                    <strong>Android:</strong> ${info.android} (SDK ${info.sdk})
+                `;
+                deviceInfoDiv.style.display = 'block';
+            } catch (error) {
+                console.error('Error getting device info:', error);
+            }
+        }
+
+        async function getProcesses() {
+            const deviceId = document.getElementById('deviceSelect').value;
+            if (!deviceId) return;
+
+            const loadingContainer = document.getElementById('loadingContainer');
+            const processContainer = document.getElementById('processContainer');
+            const statsContainer = document.getElementById('statsContainer');
+
+            loadingContainer.style.display = 'block';
+            processContainer.style.display = 'none';
+            statsContainer.style.display = 'none';
+            hideMessage();
+
+            try {
+                const response = await fetch(`/api/processes/${deviceId}`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const processes = await response.json();
+
+                allProcesses = processes;
+                displayProcesses(processes);
+                updateStats(processes);
+
+                processContainer.style.display = 'block';
+                statsContainer.style.display = 'block';
+            } catch (error) {
+                showMessage('ไม่สามารถดึงข้อมูล process ได้: ' + error.message, 'error');
+            } finally {
+                loadingContainer.style.display = 'none';
+            }
+        }
+
+        function displayProcesses(processes) {
+            const tbody = document.getElementById('processBody');
+            tbody.innerHTML = '';
+
+            processes.forEach(process => {
+                const row = document.createElement('tr');
+
+                const memoryMB = Math.round(process.rss / 1024);
+                let memoryClass = 'low-memory';
+                if (memoryMB > 500) memoryClass = 'high-memory';
+                else if (memoryMB > 100) memoryClass = 'medium-memory';
+
+                let userClass = 'user';
+                if (process.user.startsWith('u0_a')) userClass += ' user-app';
+                else if (process.user === 'system') userClass += ' system-app';
+
+                row.innerHTML = `
+                    <td><button class="kill-btn" onclick="killProcess('${process.pid}')">Kill</button></td>
+                    <td><strong>${process.appName || 'Unknown'}</strong></td>
+                    <td><span class="${userClass}">${process.user}</span></td>
+                    <td class="pid">${process.pid}</td>
+                    <td>${process.ppid}</td>
+                    <td>${process.vsz.toLocaleString()}</td>
+                    <td class="memory ${memoryClass}">${memoryMB}</td>
+                    <td>${process.status}</td>
+                    <td class="package-name">${process.name}</td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStats(processes) {
+            const totalProcesses = processes.length;
+            const userApps = processes.filter(p => p.user.startsWith('u0_a')).length;
+            const systemApps = processes.filter(p => p.user === 'system').length;
+            const totalMemoryMB = processes.reduce((sum, p) => sum + Math.round(p.rss / 1024), 0);
+
+            document.getElementById('totalProcesses').textContent = totalProcesses;
+            document.getElementById('userApps').textContent = userApps;
+            document.getElementById('systemApps').textContent = systemApps;
+            document.getElementById('totalMemory').textContent = totalMemoryMB.toLocaleString();
+        }
+
+        function filterProcesses() {
+            const filterValue = document.getElementById('filterInput').value.toLowerCase();
+            if (!filterValue) {
+                displayProcesses(allProcesses);
+                updateStats(allProcesses);
+                return;
+            }
+
+            const filtered = allProcesses.filter(process =>
+                process.name.toLowerCase().includes(filterValue) ||
+                process.user.toLowerCase().includes(filterValue)
+            );
+
+            displayProcesses(filtered);
+            updateStats(filtered);
+        }
+
+        function clearFilter() {
+            document.getElementById('filterInput').value = '';
+            displayProcesses(allProcesses);
+            updateStats(allProcesses);
+        }
+
+        async function killProcess(pid) {
+            if (!confirm(`ต้องการ kill process PID ${pid}?`)) return;
+
+            const deviceId = document.getElementById('deviceSelect').value;
+            try {
+                const response = await fetch(`/api/kill/${deviceId}/${pid}`, { method: 'POST' });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const result = await response.json();
+                showMessage(result.message, 'success');
+
+                // Refresh process list after 1 second
+                setTimeout(() => getProcesses(), 1000);
+            } catch (error) {
+                showMessage('ไม่สามารถ kill process ได้: ' + error.message, 'error');
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageContainer = document.getElementById('messageContainer');
+            messageContainer.innerHTML = `<div class="card ${type}">${message}</div>`;
+            messageContainer.style.display = 'block';
+
+            // Auto-hide success messages
+            if (type === 'success') {
+                setTimeout(() => hideMessage(), 3000);
+            }
+        }
+
+        function hideMessage() {
+            document.getElementById('messageContainer').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
